@@ -1,0 +1,12 @@
+include LICENSE
+include README.md
+include CHANGELOG.md
+include httpfixture/py.typed
+include examples/api.json
+include examples/limits.json
+include examples/plan.json
+include examples/plan-fail.json
+include examples/broken.json
+recursive-include tests *.py
+recursive-include scripts *.py
+recursive-include tools *.py

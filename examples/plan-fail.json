@@ -1,0 +1,60 @@
+{
+  "requests": [
+    {
+      "name": "slow ok",
+      "method": "GET",
+      "path": "/slow",
+      "assert": {
+        "status": 200,
+        "json_paths": {
+          "slow": true
+        },
+        "latency_ms": {
+          "min": 50,
+          "max": 5000
+        }
+      }
+    },
+    {
+      "name": "missing route",
+      "method": "GET",
+      "path": "/nope",
+      "assert": {
+        "status": 200,
+        "json": {
+          "error": "no route matched"
+        }
+      }
+    },
+    {
+      "name": "teapot",
+      "method": "GET",
+      "path": "/teapot",
+      "assert": {
+        "status": 418,
+        "body_contains": "stout",
+        "headers": {
+          "content-type": "text/plain; charset=utf-8"
+        }
+      }
+    },
+    {
+      "name": "cache flush",
+      "method": "DELETE",
+      "path": "/cache",
+      "assert": {
+        "status": 204,
+        "body_equals": ""
+      }
+    }
+  ],
+  "expect_record": {
+    "count": 4,
+    "routes": [
+      "slow",
+      null,
+      "teapot",
+      "cache-flush"
+    ]
+  }
+}

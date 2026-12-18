@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "httpfixture"
+version = "0.1.0"
+description = "Local HTTP fixture server with deterministic routing, request recording, latency injection and JSON assertions for integration tests."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "David Pluhařík" }]
+keywords = ["http", "mock", "fixture", "testing", "server", "stub", "cli", "json"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Testing",
+  "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+  "Topic :: Utilities",
+  "Typing :: Typed",
+]
+
+[project.scripts]
+httpfixture = "httpfixture.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/davidpluharik-wq/httpfixture"
+Changelog = "https://github.com/davidpluharik-wq/httpfixture/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+packages = ["httpfixture"]
+
+[tool.setuptools.package-data]
+httpfixture = ["py.typed"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["httpfixture"]

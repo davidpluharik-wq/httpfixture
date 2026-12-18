@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "routes": [
+    {
+      "name": "slow",
+      "method": "GET",
+      "path": "/slow",
+      "latency_ms": 120,
+      "json": {
+        "slow": true
+      }
+    },
+    {
+      "name": "teapot",
+      "method": "GET",
+      "path": "/teapot",
+      "status": 418,
+      "body": "short and stout\n"
+    },
+    {
+      "name": "cache-flush",
+      "method": "DELETE",
+      "path": "/cache",
+      "status": 204
+    }
+  ],
+  "fallback": {
+    "status": 404,
+    "json": {
+      "error": "no route matched"
+    }
+  }
+}

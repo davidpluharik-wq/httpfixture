@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "routes": [
+    {
+      "name": "health",
+      "method": "GET",
+      "path": "health",
+      "status": 99,
+      "colr": "red"
+    },
+    {
+      "name": "health",
+      "method": "FETCH ALL",
+      "path": "/items/{id}/{id}",
+      "body": "hi",
+      "json": {
+        "a": 1
+      },
+      "latency_ms": -5,
+      "times": 0
+    },
+    {
+      "name": "prefix",
+      "method": "*",
+      "path": "/files",
+      "match": "prefix"
+    },
+    {
+      "name": "tpl",
+      "method": "GET",
+      "path": "/users/{id}",
+      "body": "hello {{name}}"
+    }
+  ],
+  "extra": true
+}

@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "routes": [
+    {
+      "name": "health",
+      "method": "GET",
+      "path": "/health",
+      "json": {
+        "status": "ok"
+      }
+    },
+    {
+      "name": "users-page",
+      "method": "GET",
+      "path": "/users",
+      "query": {
+        "page": "1"
+      },
+      "headers": {
+        "X-Page": "1"
+      },
+      "json": {
+        "users": [
+          {
+            "id": 1,
+            "name": "ada"
+          },
+          {
+            "id": 2,
+            "name": "grace"
+          }
+        ],
+        "page": 1
+      }
+    },
+    {
+      "name": "user-detail",
+      "method": "GET",
+      "path": "/users/{id}",
+      "json": {
+        "id": "{{id}}",
+        "name": "user-{{id}}"
+      }
+    },
+    {
+      "name": "create-user",
+      "method": "POST",
+      "path": "/users",
+      "status": 201,
+      "headers": {
+        "Location": "/users/3"
+      },
+      "json": {
+        "id": 3,
+        "created": true
+      }
+    },
+    {
+      "name": "flaky-once",
+      "method": "GET",
+      "path": "/flaky",
+      "times": 1,
+      "status": 503,
+      "json": {
+        "error": "unavailable"
+      }
+    },
+    {
+      "name": "flaky-then-ok",
+      "method": "GET",
+      "path": "/flaky",
+      "json": {
+        "ok": true
+      }
+    },
+    {
+      "name": "legacy-prefix",
+      "method": "*",
+      "path": "/legacy/*",
+      "match": "prefix",
+      "status": 410,
+      "body": "moved\n"
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "requests": [
+    {
+      "name": "health",
+      "method": "GET",
+      "path": "/health",
+      "assert": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "json": {
+          "status": "ok"
+        }
+      }
+    },
+    {
+      "name": "users page 1",
+      "method": "GET",
+      "path": "/users",
+      "query": {
+        "page": "1"
+      },
+      "assert": {
+        "status": 200,
+        "headers": {
+          "x-page": "1"
+        },
+        "json_paths": {
+          "users.length": 2,
+          "users[0].name": "ada",
+          "page": 1
+        }
+      }
+    },
+    {
+      "name": "user 42",
+      "method": "GET",
+      "path": "/users/42",
+      "assert": {
+        "json": {
+          "id": "42",
+          "name": "user-42"
+        }
+      }
+    },
+    {
+      "name": "create user",
+      "method": "POST",
+      "path": "/users",
+      "json": {
+        "name": "linus"
+      },
+      "assert": {
+        "status": 201,
+        "headers": {
+          "location": "/users/3"
+        },
+        "json": {
+          "id": 3,
+          "created": true
+        }
+      }
+    },
+    {
+      "name": "flaky first",
+      "method": "GET",
+      "path": "/flaky",
+      "assert": {
+        "status": 503,
+        "json": {
+          "error": "unavailable"
+        }
+      }
+    },
+    {
+      "name": "flaky second",
+      "method": "GET",
+      "path": "/flaky",
+      "assert": {
+        "status": 200,
+        "json_paths": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "legacy prefix",
+      "method": "GET",
+      "path": "/legacy/v1/items",
+      "assert": {
+        "status": 410,
+        "body_equals": "moved\n"
+      }
+    }
+  ],
+  "expect_record": {
+    "count": 7,
+    "routes": [
+      "health",
+      "users-page",
+      "user-detail",
+      "create-user",
+      "flaky-once",
+      "flaky-then-ok",
+      "legacy-prefix"
+    ],
+    "methods": [
+      "GET",
+      "GET",
+      "GET",
+      "POST",
+      "GET",
+      "GET",
+      "GET"
+    ],
+    "bodies": [
+      "",
+      "",
+      "",
+      "{\"name\":\"linus\"}",
+      "",
+      "",
+      ""
+    ]
+  }
+}

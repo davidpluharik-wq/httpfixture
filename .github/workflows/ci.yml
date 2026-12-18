@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t . -v
+      - name: CLI smoke test
+        run: |
+          set -euo pipefail
+          httpfixture --version
+          httpfixture validate examples/api.json > /dev/null
+          httpfixture validate examples/api.json --json > /dev/null
+          httpfixture --json validate examples/limits.json > /dev/null
+          httpfixture routes examples/api.json > /dev/null
+          httpfixture routes --json examples/api.json > /dev/null
+          httpfixture --json routes examples/limits.json > /dev/null
+          httpfixture run examples/api.json examples/plan.json > /dev/null
+          httpfixture --json run examples/api.json examples/plan.json > /dev/null
+          httpfixture run --json examples/api.json examples/plan.json > /dev/null
+          if httpfixture run examples/limits.json examples/plan-fail.json > /dev/null 2>&1; then
+            echo "expected plan-fail to report a failing check and exit 1" >&2
+            exit 1
+          else
+            test $? -eq 1
+          fi
+          if httpfixture --json run examples/limits.json examples/plan-fail.json > /dev/null 2>&1; then
+            echo "expected JSON run on plan-fail to exit 1" >&2
+            exit 1
+          else
+            test $? -eq 1
+          fi
+          if httpfixture validate examples/broken.json > /dev/null 2>&1; then
+            echo "expected broken blueprint to exit 1" >&2
+            exit 1
+          else
+            test $? -eq 1
+          fi
+          if httpfixture validate examples/broken.json --json > /dev/null 2>&1; then
+            echo "expected JSON validate on broken blueprint to exit 1" >&2
+            exit 1
+          else
+            test $? -eq 1
+          fi
+          if httpfixture routes examples/broken.json > /dev/null 2>&1; then
+            echo "expected routes on broken blueprint to exit 2" >&2
+            exit 1
+          else
+            test $? -eq 2
+          fi
+          if httpfixture routes examples/does-not-exist.json > /dev/null 2>&1; then
+            echo "expected nonexistent blueprint to exit 2" >&2
+            exit 1
+          else
+            test $? -eq 2
+          fi
+          if httpfixture run examples/api.json examples/does-not-exist.json > /dev/null 2>&1; then
+            echo "expected nonexistent plan to exit 2" >&2
+            exit 1
+          else
+            test $? -eq 2
+          fi
+          if httpfixture serve examples/broken.json > /dev/null 2>&1; then
+            echo "expected serve on broken blueprint to exit 2" >&2
+            exit 1
+          else
+            test $? -eq 2
+          fi
+          if httpfixture > /dev/null 2>&1; then
+            echo "expected missing command to exit 2" >&2
+            exit 1
+          else
+            test $? -eq 2
+          fi
+
+  docs:
+    name: readme and demo drift
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install package
+        run: python -m pip install -e .
+      - name: Examples are reproducible
+        run: python tools/make_demo.py --check
+      - name: Check console output
+        run: python scripts/check_readme.py
+
+  lint:
+    name: lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install ruff
+        run: python -m pip install "ruff==0.17.7"
+      - name: Check
+        run: |
+          ruff check .
+          ruff format --check .
