@@ -1,5 +1,7 @@
 # httpfixture
 
+[![CI](https://github.com/davidpluharik-wq/httpfixture/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/davidpluharik-wq/httpfixture/actions/workflows/ci.yml)
+
 Local HTTP fixture server for integration tests: ordered routing from a JSON
 blueprint, request recording, scripted latency, path and query matching, and a
 replay plan with JSON assertions.
